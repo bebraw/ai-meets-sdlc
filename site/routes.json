@@ -20,6 +20,15 @@
       }
     }
   },
+  "exchange": {
+    "layout": "exchange",
+    "context": {
+      "meta": {
+        "title": "SDLCAI Exchange — 6 April 2027",
+        "description": "Save the date for SDLCAI Exchange: Tuesday, 6 April 2027."
+      }
+    }
+  },
   "slides": {
     "layout": "slide-library",
     "scripts": [
