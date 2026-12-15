@@ -29,37 +29,48 @@ test("event routes isolate databases, actions, credentials and backups while new
   assert.equal(shared.status, 200);
   assert.equal(shared.headers.get("x-sdlcai-scope"), "shared");
   const landing = await shared.text();
-  assert.match(landing, /href="\/events\/2026\/admin\/"/);
-  assert.match(landing, /href="\/events\/fixture-b\/admin\/"/);
+  assert.match(landing, /href="\/admin\/events\/2026\/"/);
+  assert.match(landing, /href="\/admin\/events\/fixture-b\/"/);
+  const index = await get("/admin/events/");
+  assert.equal(index.headers.get("x-sdlcai-scope"), "shared");
+  assert.match(await index.text(), /href="\/admin\/events\/fixture-b\/"/);
+  const old = await get("/events/fixture-b/admin/volunteers/?filter=desk", {
+    redirect: "manual",
+  });
+  assert.equal(old.status, 308);
+  assert.equal(
+    old.headers.get("location"),
+    origin + "/admin/events/fixture-b/volunteers/?filter=desk",
+  );
   assert.match(landing, /href="\/admin\/newsletter\/"/);
   assert.doesNotMatch(landing, /Content inventory|SDLCAI \/ 2026/);
   for (const id of ["2026", "fixture-b"]) {
-    const page = await get(`/events/${id}/admin/`);
+    const page = await get(`/admin/events/${id}/`);
     assert.equal(page.status, 200);
     const html = await page.text();
     assert.match(html, new RegExp(`data-event-id="${id}"`));
-    assert.match(html, new RegExp(`href="/events/${id}/admin/attendees/"`));
+    assert.match(html, new RegExp(`href="/admin/events/${id}/attendees/"`));
     assert.match(html, /href="\/admin\/newsletter\/"/);
   }
-  assert.equal((await get("/events/2027/admin/")).status, 404);
+  assert.equal((await get("/admin/events/2027/")).status, 404);
   const manifest = await get("/events/2026/assets/social/video/manifest.json");
   assert.equal(manifest.status, 200);
   assert.ok(parseVideoExportManifest(await manifest.json()).assets.length > 0);
   assert.equal(
-    (await get("/events/fixture-b/admin/content-inventory/")).status,
+    (await get("/admin/events/fixture-b/content-inventory/")).status,
     404,
   );
   assert.equal((await get("/events/fixture-b/api/admin/speakers")).status, 404);
   const denied = await worker.fetch(origin + endpoint("fixture-b"));
   assert.equal(denied.status, 401);
   const login = await worker.fetch(
-    origin + "/events/fixture-b/admin/volunteers/",
+    origin + "/admin/events/fixture-b/volunteers/",
     { redirect: "manual" },
   );
   assert.equal(login.status, 303);
   assert.equal(
     new URL(login.headers.get("location")).searchParams.get("next"),
-    "/events/fixture-b/admin/volunteers/",
+    "/admin/events/fixture-b/volunteers/",
   );
 
   assert.equal((await mutate("2026", "Legacy volunteer")).status, 201);

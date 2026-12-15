@@ -101,8 +101,8 @@ test("browser storage, transport and links retain explicit event context", async
   const context = await import("../site/scripts/event-context.ts");
   globalThis.location = {
     origin: "https://sdlcai.org",
-    href: "https://sdlcai.org/events/fixture-b/admin/",
-    pathname: "/events/fixture-b/admin/",
+    href: "https://sdlcai.org/admin/events/fixture-b/",
+    pathname: "/admin/events/fixture-b/",
   };
   globalThis.document = {
     documentElement: {
@@ -127,7 +127,7 @@ test("browser storage, transport and links retain explicit event context", async
     context.eventStorageKey("content-shortlist"),
     "sdlcai-2026-content-shortlist",
   );
-  assert.deepEqual(parseEventPath("/events/fixture-b/admin/"), {
+  assert.deepEqual(parseEventPath("/admin/events/fixture-b/"), {
     id: "fixture-b",
     path: "/admin/",
   });

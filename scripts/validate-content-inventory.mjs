@@ -362,14 +362,14 @@ try {
       }
     }
   }
-  await page.goto(origin + "/events/2026/admin/");
+  await page.goto(origin + "/admin/events/2026/");
   await page
     .getByRole("link", { name: /Content inventory/ })
     .first()
     .click();
   assert.equal(
     new URL(page.url()).pathname,
-    "/events/2026/admin/content-inventory/",
+    "/admin/events/2026/content-inventory/",
   );
   const publicContext = await browser.newContext({
     acceptDownloads: true,

@@ -881,12 +881,18 @@
         ({ dj: "DJ", "q-and-a": "Q&A" })[value] ||
         value.replaceAll("-", " ").replace(/^./, (c) => c.toUpperCase());
       const hostedRoute =
-        /^(\/events\/[a-z0-9]+(?:-[a-z0-9]+)*)?\/(admin|2026)\/photos\/?$/.exec(
+        /^\/(admin|2026)(?:\/events\/([a-z0-9]+(?:-[a-z0-9]+)*))?\/photos\/?$/.exec(
           location.pathname,
         );
       const hosted = Boolean(hostedRoute);
-      const organizer = hostedRoute?.[2] === "admin";
-      const hostedUrl = (path) => `${hostedRoute?.[1] ?? ""}${path}`;
+      const organizer = hostedRoute?.[1] === "admin";
+      const eventId = hostedRoute?.[2];
+      const hostedUrl = (path) =>
+        !eventId
+          ? path
+          : path === "/admin/"
+            ? `/admin/events/${eventId}/`
+            : `/events/${eventId}${path}`;
       const mine =
         hosted && new URLSearchParams(location.search).get("mine") === "1";
       let catalog,

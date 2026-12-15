@@ -689,6 +689,17 @@
           }
         }
       },
+      "events": {
+        "layout": "admin-events",
+        "scripts": [{ "name": "admin-navigation" }],
+        "context": {
+          "meta": {
+            "title": "SDLCAI Events",
+            "description": "Choose an event workspace.",
+            "robots": "noindex,nofollow,noarchive"
+          }
+        }
+      },
       "event-workspace": {
         "layout": "admin",
         "scripts": [

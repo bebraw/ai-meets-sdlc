@@ -41,17 +41,20 @@ try {
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto(origin + "/admin/");
       assert.equal(await page.locator("h1").textContent(), "Admin desk");
+      await page.getByRole("link", { name: "Events", exact: true }).click();
+      await page.waitForURL("**/admin/events/");
+      assert.equal(await page.locator("[data-admin-events] a").count(), 2);
       await page
         .getByLabel("Event workspace", { exact: true })
-        .selectOption("/events/2026/admin/");
-      await page.waitForURL("**/events/2026/admin/");
+        .selectOption("/admin/events/2026/");
+      await page.waitForURL("**/admin/events/2026/");
       for (const width of [375, 768, 1024, 1440]) {
         // A viewport change during a cross-document transition rejects its ready
         // promise in Chromium. Start each responsive check on a blank page.
         const responsivePage = await context.newPage();
         responsivePage.on("pageerror", (error) => errors.push(error.message));
         await responsivePage.setViewportSize({ width, height: 1000 });
-        await responsivePage.goto(origin + "/events/2026/admin/");
+        await responsivePage.goto(origin + "/admin/events/2026/");
         await responsivePage.evaluate(async () => {
           await document.fonts.ready;
           await Promise.all(
@@ -89,7 +92,7 @@ try {
         });
         await responsivePage.close();
       }
-      await page.goto(origin + "/events/2026/admin/volunteers/");
+      await page.goto(origin + "/admin/events/2026/volunteers/");
       await page.locator("[data-volunteer-fields]").waitFor();
       await page
         .getByLabel("Name", { exact: true })
@@ -104,7 +107,7 @@ try {
         .waitFor();
       const future = await context.newPage();
       future.on("pageerror", (error) => errors.push(error.message));
-      await future.goto(origin + "/events/fixture-b/admin/volunteers/");
+      await future.goto(origin + "/admin/events/fixture-b/volunteers/");
       await future.waitForFunction(
         () =>
           document
@@ -138,12 +141,12 @@ try {
         0,
       );
 
-      await page.goto(origin + "/events/2026/admin/content-inventory/");
+      await page.goto(origin + "/admin/events/2026/content-inventory/");
       await page.locator("[data-inventory-pick]").first().check();
       await page
         .getByLabel("Event workspace", { exact: true })
-        .selectOption("/events/fixture-b/admin/");
-      await page.waitForURL("**/events/fixture-b/admin/");
+        .selectOption("/admin/events/fixture-b/");
+      await page.waitForURL("**/admin/events/fixture-b/");
       assert.equal(
         await page.getByRole("link", { name: /Content inventory/ }).count(),
         0,
@@ -165,9 +168,9 @@ try {
       );
       await page
         .getByLabel("Event workspace", { exact: true })
-        .selectOption("/events/2026/admin/");
-      await page.waitForURL("**/events/2026/admin/");
-      await page.goto(origin + "/events/2026/admin/content-inventory/");
+        .selectOption("/admin/events/2026/");
+      await page.waitForURL("**/admin/events/2026/");
+      await page.goto(origin + "/admin/events/2026/content-inventory/");
       assert.equal(
         await page.locator("[data-inventory-pick]:checked").count(),
         1,

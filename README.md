@@ -57,7 +57,7 @@ Minimum Viable Disclosure also links to its
 [code and experiment repository](https://github.com/nderecash/disclosure-curve).
 
 Shared administration is at `/admin/`, with SDLCAI news independent of event
-selection. **SDLCAI 2026** opens `/events/2026/admin/`; existing admin tool,
+selection. Open `/admin/events/` to choose an event. **SDLCAI 2026** opens `/admin/events/2026/`; existing admin tool,
 speaker and staff URLs continue to use the 2026 dataset. Each future event needs
 its own D1 database and storage bindings and starts empty. No 2027 dataset is
 created. See [event administration](docs/event-administration.md) for the scope

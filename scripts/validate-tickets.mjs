@@ -31,7 +31,7 @@ try {
       ),
     );
     await page.setExtraHTTPHeaders({ authorization: fixture.authorization });
-    await page.goto(fixture.base + "/admin/tickets/");
+    await page.goto(fixture.origin + "/admin/events/exchange/tickets/");
     await click("Sponsors");
     await page.getByLabel("Tier name").fill("Community");
     await click("Add tier");

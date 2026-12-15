@@ -1,5 +1,9 @@
 import { handleOrganizers, applyOrganizers } from "./organizers.ts";
-import { isEventPath, parseEventPath } from "../shared/event-paths.ts";
+import {
+  eventPath,
+  isEventPath,
+  parseEventPath,
+} from "../shared/event-paths.ts";
 import {
   currentEvent,
   eventEnvironment,
@@ -789,17 +793,28 @@ export default {
       : shared
         ? null
         : events.find((item) => item.id === "2026");
-    if (url.pathname.startsWith("/events/") && (!parsed || !workspace))
+    if (url.pathname === "/admin/events")
+      return Response.redirect(`${url.origin}/admin/events/${url.search}`, 308);
+    if (
+      (url.pathname.startsWith("/events/") ||
+        (url.pathname.startsWith("/admin/events/") &&
+          url.pathname !== "/admin/events/")) &&
+      (!parsed || !workspace)
+    )
       return new Response("Event not found.", {
         status: 404,
         headers: { "cache-control": "no-store" },
       });
     if (parsed) {
-      if (parsed.path === "/")
-        return Response.redirect(
-          `${url.origin}/events/${parsed.id}/admin/${url.search}`,
-          308,
-        );
+      const localPath = parsed.path === "/" ? "/admin/" : parsed.path;
+      if (isEventPath(localPath) && localPath.startsWith("/admin")) {
+        const canonical = eventPath(localPath, parsed.id);
+        if (canonical !== url.pathname)
+          return Response.redirect(
+            `${url.origin}${canonical}${url.search}`,
+            308,
+          );
+      }
       if (
         !isEventPath(parsed.path) &&
         !/^\/(?:api\/(?:admin\/newsletter|newsletter\/)|admin\/newsletter\/)/u.test(

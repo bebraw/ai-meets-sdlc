@@ -34,7 +34,7 @@ Use `npm test` and then `npm run tickets:browser-check` for automated checks.
 Follow [event administration](event-administration.md) for a new empty event
 with dedicated D1 and R2 bindings. Apply migration 0045. Set `ticketing: true`
 on the `exchange` entry in `EVENT_WORKSPACES`. This enables the link from
-`/exchange/`, `/events/exchange/tickets/` and `/events/exchange/admin/tickets/`.
+`/exchange/`, `/events/exchange/tickets/` and `/admin/events/exchange/tickets/`.
 Use an empty attendee roster: ticket rows are authoritative and the attendee
 document is a projection for registration, badges and communications.
 

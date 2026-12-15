@@ -107,7 +107,7 @@ export async function eventResponse(
     .on("[data-admin-event-controls]", {
       element(el) {
         el.setInnerContent(
-          `<label class="grid gap-1 text-xs font-bold uppercase">Event workspace<select aria-label="Event workspace" data-admin-event-selector class="min-h-11 max-w-full border border-paper/50 bg-ink px-3 py-2 text-paper"><option value="/admin/"${event ? "" : " selected"}>Shared administration</option>${events.map((item) => `<option value="/events/${item.id}/admin/"${event?.id === item.id ? " selected" : ""}>${escapeHtml(item.label)}</option>`).join("")}</select></label>`,
+          `<label class="grid gap-1 text-xs font-bold uppercase">Event workspace<select aria-label="Event workspace" data-admin-event-selector class="min-h-11 max-w-full border border-paper/50 bg-ink px-3 py-2 text-paper"><option value="/admin/"${event ? "" : " selected"}>Shared administration</option>${events.map((item) => `<option value="${eventPath("/admin/", item.id)}"${event?.id === item.id ? " selected" : ""}>${escapeHtml(item.label)}</option>`).join("")}</select></label>`,
           { html: true },
         );
       },
@@ -118,7 +118,7 @@ export async function eventResponse(
           events
             .map(
               (item) =>
-                `<li><a class="block border border-ink p-6 font-headline text-3xl font-black uppercase hover:bg-ink hover:text-paper" href="/events/${item.id}/admin/">${escapeHtml(item.label)} <span aria-hidden="true">→</span></a></li>`,
+                `<li><a class="block border border-ink p-6 font-headline text-3xl font-black uppercase hover:bg-ink hover:text-paper" href="${eventPath("/admin/", item.id)}">${escapeHtml(item.label)} <span aria-hidden="true">→</span></a></li>`,
             )
             .join(""),
           { html: true },
@@ -135,7 +135,7 @@ export async function eventResponse(
       rewriter.on('a[href="/admin/attendees/"]', {
         element(el) {
           el.before(
-            `<a class="block border border-ink p-3 font-bold" href="/events/${event.id}/admin/tickets/">Tickets &amp; sponsor tiers →</a>`,
+            `<a class="block border border-ink p-3 font-bold" href="${eventPath("/admin/tickets/", event.id)}">Tickets &amp; sponsor tiers →</a>`,
             { html: true },
           );
         },

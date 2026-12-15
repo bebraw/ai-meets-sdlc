@@ -349,16 +349,16 @@ test("poster proposals can be submitted, reviewed, and exported", async (t) => {
     {
       pathname: "/admin/",
       includes: [
-        /href="\/events\/2026\/admin\/"/,
+        /href="\/admin\/events\/2026\/"/,
         /href="\/admin\/newsletter\/"/,
       ],
       excludes: [/data-admin-speakers/, /data-admin-poster-proposals/],
     },
     {
-      pathname: "/events/2026/admin/",
+      pathname: "/admin/events/2026/",
       includes: [
-        /href="\/events\/2026\/admin\/speakers\/"/,
-        /href="\/events\/2026\/admin\/posters\/"/,
+        /href="\/admin\/events\/2026\/speakers\/"/,
+        /href="\/admin\/events\/2026\/posters\/"/,
       ],
       excludes: [/data-admin-speakers/, /data-admin-poster-proposals/],
     },

@@ -5,7 +5,9 @@ See [Exchange ticketing](exchange-ticketing.md) for local review, sponsor tiers 
 `/admin/` is shared SDLCAI administration. SDLCAI news at
 `/admin/newsletter/` manages the same subscribers, consent evidence, withdrawals
 and Mailrelay state from every event context. Selecting an event opens
-`/events/<event-id>/admin/`. The event label remains visible in navigation.
+`/admin/events/<event-id>/`. The protected index at `/admin/events/` lists all
+configured events. Old `/events/<event-id>/admin/` bookmarks redirect to the
+corresponding workspace. The event label remains visible in navigation.
 Only explicitly provisioned events in `EVENT_WORKSPACES` appear in the selector;
 production currently contains **SDLCAI 2026** only.
 
@@ -27,7 +29,7 @@ Creating a registration never creates marketing consent.
 
 Existing `/admin/<tool>/`, `/api/admin/<tool>`, speaker, staff, feedback and
 published media links remain attached to **2026**. `/admin/` now opens the shared
-desk. Explicit event requests use `/events/<id>/<existing-path>`; for example,
+desk. Public pages and API requests use `/events/<id>/<existing-path>`; for example,
 `/events/2026/api/admin/attendees`. Shared newsletter and sign-in/out routes keep
 their existing paths. Sign-in returns to the requested event workspace.
 Selection never changes a global cookie: two tabs can safely work on different

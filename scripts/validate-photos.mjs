@@ -191,12 +191,13 @@ try {
     surface.setDefaultTimeout(15000);
   }
   for (const prefix of ["", "/events/2026"]) {
+    const desk = prefix ? "/admin/events/2026/" : "/admin/";
     const catalogResponse = admin.waitForResponse(
       (response) =>
         new URL(response.url()).pathname ===
         `${prefix}/api/admin/photos/catalog`,
     );
-    await admin.goto(`${origin}${prefix}/admin/photos/`);
+    await admin.goto(`${origin}${desk}photos/`);
     assert.equal((await catalogResponse).status(), 200);
     await admin.waitForFunction(
       (count) => document.querySelectorAll(".card").length === count,
@@ -208,7 +209,7 @@ try {
       await admin
         .getByRole("link", { name: "Admin desk", exact: true })
         .getAttribute("href"),
-      `${prefix}/admin/`,
+      desk,
     );
     assert.equal(
       await admin
@@ -568,7 +569,7 @@ try {
   assert.match(strFromU8(zip["CREDITS.txt"]), /Juho Vepsäläinen.*CC BY 4.0/);
   assert.ok(zip["catalog.json"]);
 
-  await admin.goto(`${origin}/events/2026/admin/photos/`);
+  await admin.goto(`${origin}/admin/events/2026/photos/`);
   await admin.waitForFunction(
     (count) => document.querySelectorAll(".card").length === count,
     seed.photos.length,
