@@ -225,9 +225,9 @@ export const dinner = {
         const meals: Record<string, number> = {},
           people = [];
         for (const row of ctx.db
-          .prepare<
-            Pick<GuestRow, "id" | "response">
-          >("SELECT id,response FROM tk_dinner_guests WHERE revoked=0 ORDER BY rowid")
+          .prepare<Pick<GuestRow, "id" | "response">>(
+            "SELECT id,response FROM tk_dinner_guests WHERE revoked=0 ORDER BY rowid",
+          )
           .iterate()) {
           if (!row.response) {
             pending++;

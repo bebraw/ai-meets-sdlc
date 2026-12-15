@@ -108,16 +108,14 @@ async function readStudio(
     ]);
   const emails = new Map(
     await Promise.all(
-      contacts.results.map(
-        async (row): Promise<[string, string]> => [
-          row.speaker_id,
-          await decryptText(
-            row.email_ciphertext,
-            row.email_iv,
-            env.EMAIL_ENCRYPTION_KEY!,
-          ),
-        ],
-      ),
+      contacts.results.map(async (row): Promise<[string, string]> => [
+        row.speaker_id,
+        await decryptText(
+          row.email_ciphertext,
+          row.email_iv,
+          env.EMAIL_ENCRYPTION_KEY!,
+        ),
+      ]),
     ),
   );
   const make = (

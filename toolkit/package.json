@@ -73,7 +73,7 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@valibot/to-json-schema": "1.8.0",
     "nodemailer": "10.6.1",
-    "playwright": "1.63.0",
+    "playwright": "1.66.0",
     "qrcode": "1.5.4",
     "valibot": "1.5.0"
   },
@@ -83,7 +83,7 @@
     "@types/qrcode": "1.5.6",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "miniflare": "5.20261006.1-alpha",
+    "miniflare": "5.20261208.1",
     "typescript": "6.0.3"
   }
 }

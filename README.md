@@ -107,11 +107,13 @@ protected routes; production builds do not need a browser to render the images.
 
 ## Requirements
 
-- Node 24 or newer. The repository includes `.node-version` for Cloudflare
+- Node 24 (24.24.0 in CI). The repository includes `.node-version` for Cloudflare
   Workers Builds and local version managers.
 - npm
 - Wrangler access to the Cloudflare account for Worker, D1, R2, and Turnstile
   setup.
+
+See the [development guidance and template sync record](docs/development.md) and [architecture decisions](docs/adrs/README.md).
 
 ## Project Structure
 
@@ -602,7 +604,7 @@ their `qa-v1` migration on deployment. The existing `EMAIL_ENCRYPTION_KEY` secur
 staff access and participant cookies. No additional secrets or dependencies are
 needed. Room contents live in Durable Object storage and are not included in
 the site's existing D1/R2 backup job; use the per-room CSV export for an event
-record. See [ADR-012](docs/adrs/implemented/ADR-012-integrate-event-qa-with-revocable-staff-links.md).
+record. See [ADR-012](docs/adrs/implemented/ADR-012-integrate-event-qa-with-revocable-staff-links.yaml).
 
 Run `npm run qa:browser-check` after a build for the complete audience,
 moderator, MC, projector, access-revocation, and native-form flow. It uses an
@@ -616,7 +618,7 @@ approved for promotional use within their recorded permissions. Authentication,
 validation, stale-edit protection, revision history, and activity logging remain in place.
 Existing pending submissions still use organizer review; new publications bypass the queue.
 
-See [ADR-010](docs/adrs/implemented/ADR-010-auto-approve-speaker-changes.md).
+See [ADR-010](docs/adrs/implemented/ADR-010-auto-approve-speaker-changes.yaml).
 
 ## Daily speaker review digest
 
@@ -1210,4 +1212,4 @@ CMYK/PDF-X. Print a physical proof before the full run.
 Run `npm run badges:browser-check` after a build to test spare badges, live records, duplicate
 handling, long/Unicode names, print preferences, source updates, responsive layout,
 and actual print pagination. Test proof files are temporary files under `/tmp/`.
-See [ADR-011](docs/adrs/implemented/ADR-011-manage-organizers-and-validated-badge-printing.md).
+See [ADR-011](docs/adrs/implemented/ADR-011-manage-organizers-and-validated-badge-printing.yaml).

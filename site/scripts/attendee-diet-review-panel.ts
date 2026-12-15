@@ -127,9 +127,9 @@ export function createDietReviewPanel(
       const noRequirements =
         decision && ["none", "missing"].includes(decision.value);
       editor
-        .querySelectorAll<
-          HTMLInputElement | HTMLTextAreaElement
-        >("input, textarea")
+        .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+          "input, textarea",
+        )
         .forEach((control) => {
           control.disabled = Boolean(noRequirements);
         });

@@ -103,7 +103,9 @@ function materials(ctx: Context, talk: string, visibleOnly = false) {
   const rows = ctx.db
     .prepare<
       Pick<MaterialRow, "id" | "name" | "may_share" | "published" | "revision">
-    >(`SELECT id,name,may_share,published,revision FROM tk_speaker_materials WHERE talk=? ${visibleOnly ? "AND may_share=1 AND published=1" : ""} ORDER BY rowid`)
+    >(
+      `SELECT id,name,may_share,published,revision FROM tk_speaker_materials WHERE talk=? ${visibleOnly ? "AND may_share=1 AND published=1" : ""} ORDER BY rowid`,
+    )
     .all(talk);
   return rows.map((r) => ({
     id: r.id,
@@ -567,9 +569,9 @@ export const speakers = {
       anyone,
       (input, ctx) => {
         const r = ctx.db
-          .prepare<
-            MaterialRow & Pick<SpeakerRow, "approved" | "may_publish">
-          >("SELECT m.*,w.approved,w.may_publish FROM tk_speaker_materials m JOIN tk_speaker_workspaces w ON w.talk=m.talk WHERE m.id=?")
+          .prepare<MaterialRow & Pick<SpeakerRow, "approved" | "may_publish">>(
+            "SELECT m.*,w.approved,w.may_publish FROM tk_speaker_materials m JOIN tk_speaker_workspaces w ON w.talk=m.talk WHERE m.id=?",
+          )
           .get(input.materialId);
         if (!r) fail("Material not found.", 404);
         if (!(r.published && r.may_share && r.approved && r.may_publish)) {

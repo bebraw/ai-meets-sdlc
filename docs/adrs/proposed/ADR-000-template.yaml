@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../specs/adr-rules/record.schema.json
+adrSchema: 1
+id: ADR-000
+title: "{Title}"
+status: proposed
+# Use one main idea per sentence. Name the actor when it matters.
+context: "{Why did we need to make this choice?}"
+decision: "{What did we decide, and why this option?}"
+# Add trigger, consequences, or alternatives when they help explain the choice.

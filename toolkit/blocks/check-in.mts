@@ -427,13 +427,11 @@ export const checkin = {
           .prepare<DeskRow>("SELECT * FROM tk_desk_people ORDER BY rowid")
           .iterate()) {
           const details = person(ctx, row);
-          if (
-            !(
-              details.name.toLowerCase().includes(q) ||
-              details.ticketCode.toLowerCase() === q ||
-              details.email === q
-            )
-          )
+          if (!(
+            details.name.toLowerCase().includes(q) ||
+            details.ticketCode.toLowerCase() === q ||
+            details.email === q
+          ))
             continue;
           const {
             email,

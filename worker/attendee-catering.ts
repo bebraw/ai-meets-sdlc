@@ -65,55 +65,47 @@ async function readCatering(env: Env) {
   if (!row) throw new Error("Missing catering migration");
   const emails = new Map(
     await Promise.all(
-      contacts.results.map(
-        async (contact): Promise<[string, string]> => [
-          contact.speaker_id,
-          await decryptText(
-            contact.email_ciphertext,
-            contact.email_iv,
-            env.EMAIL_ENCRYPTION_KEY,
-          ),
-        ],
-      ),
+      contacts.results.map(async (contact): Promise<[string, string]> => [
+        contact.speaker_id,
+        await decryptText(
+          contact.email_ciphertext,
+          contact.email_iv,
+          env.EMAIL_ENCRYPTION_KEY,
+        ),
+      ]),
     ),
   );
   const retained = Date.now() < Date.parse(env.SPEAKER_DINNER_RETENTION_UNTIL);
   const sources: CateringSource[] = [
-    ...roster.members.map(
-      (member): CateringSource => ({
-        id: member.id,
-        name: member.name,
-        email: member.email,
-        kind: member.source === "poster" ? "poster-presenter" : "volunteer",
-        registrationId: roster.memberTargets.get(member.id) ?? null,
-      }),
-    ),
+    ...roster.members.map((member): CateringSource => ({
+      id: member.id,
+      name: member.name,
+      email: member.email,
+      kind: member.source === "poster" ? "poster-presenter" : "volunteer",
+      registrationId: roster.memberTargets.get(member.id) ?? null,
+    })),
     ...speakers
       .filter(
         (speaker) =>
           !workspaceOnlySpeakerIds.has(speaker.speaker_id) ||
           (retained && speaker.response),
       )
-      .map(
-        (speaker): CateringSource => ({
-          id: `${workspaceOnlySpeakerIds.has(speaker.speaker_id) ? "dinner-speaker" : "speaker"}:${speaker.speaker_id}`,
-          name: speaker.name,
-          email: emails.get(speaker.speaker_id) ?? "",
-          kind: workspaceOnlySpeakerIds.has(speaker.speaker_id)
-            ? "dinner-guest"
-            : "speaker",
-          diet: retained ? dinnerDiet(speaker.response) : undefined,
-        }),
-      ),
+      .map((speaker): CateringSource => ({
+        id: `${workspaceOnlySpeakerIds.has(speaker.speaker_id) ? "dinner-speaker" : "speaker"}:${speaker.speaker_id}`,
+        name: speaker.name,
+        email: emails.get(speaker.speaker_id) ?? "",
+        kind: workspaceOnlySpeakerIds.has(speaker.speaker_id)
+          ? "dinner-guest"
+          : "speaker",
+        diet: retained ? dinnerDiet(speaker.response) : undefined,
+      })),
     ...(retained
-      ? guests.map(
-          (guest): CateringSource => ({
-            id: `dinner-guest:${guest.response_id}`,
-            name: guest.name,
-            kind: "dinner-guest",
-            diet: dinnerDiet(guest.response),
-          }),
-        )
+      ? guests.map((guest): CateringSource => ({
+          id: `dinner-guest:${guest.response_id}`,
+          name: guest.name,
+          kind: "dinner-guest",
+          diet: dinnerDiet(guest.response),
+        }))
       : []),
   ];
   const people = organizers.map(({ id, name }) => ({ id, name }));

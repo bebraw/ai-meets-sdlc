@@ -1,0 +1,55 @@
+adrSchema: 1
+id: ADR-019
+title: Give buyers and sponsors one page to assign seats
+status: proposed
+amends: [ADR-013]
+context: |-
+  Tito buyers needed organizer help to assign tickets. The person who pays
+  may not attend or know every participant at checkout.
+decision: |-
+  After payment, show the order page and send a secure return link to the
+  buyer. Give a sponsor contact the same page for a free allocation.
+  Show progress such as “2 of 4 confirmed”, each seat's status and one clear
+  next action. Offer “Use one myself”, “Invite by email” with paste support,
+  and “Finish later”. Buyers can resend or replace a pending invitation.
+  Show delivery problems and offer recovery through the original email.
+
+  The recipient opens a private link, confirms their name and registration
+  details, and receives their ticket. Buyers can see assignment progress
+  but not private answers. A buyer using a seat completes the same form.
+  Student imports and manual grants follow ADR-018 instead of this flow.
+
+  One week before Exchange (30 March 2027, Europe/Helsinki), send one
+  operational reminder per outstanding order or sponsor allocation. Recheck
+  unassigned and invited seats before sending. Link to the assignment page.
+  Suppress duplicates and skip completed orders. Keep the desk fallback.
+
+  Until the scheduled event start in Helsinki, the buyer, sponsor contact
+  or current confirmed holder may transfer an unused seat in that order.
+  A holder controls only their own seat. Keep student and team eligibility
+  under organizer control. Reject transfers during a resale lock (ADR-022).
+  Show the consequence and require confirmation. Invalidate the previous
+  admission and links, notify
+  the old recipient and invite the replacement. Do not copy personal answers
+  to the new person. Keep the financial record and seat count unchanged.
+  After the cutoff, route changes to organizers. Only organizers handle refunds.
+
+  Use separate, revocable, event-scoped grants for order and recipient access.
+  Store token hashes. Do not consume a link or change an assignment on GET.
+  Protect mutations against replay and conflicting changes. Rate-limit sends.
+  Retry delivery independently of ticket issuance.
+
+  At the desk, staff may complete an unclaimed valid seat after checking
+  an individual invitation or equivalent proof. A shared order reference
+  alone is insufficient. Escalate unclear claims to an organizer. Record
+  assignment and arrival atomically and invalidate outstanding invitations.
+consequences: |-
+  Decide the invitation lifetime and acceptable fallback proof before launch.
+  A failed delivery must remain actionable without requiring the buyer to
+  purchase another seat.
+extraSections:
+  - heading: Verification
+    body: |-
+      Have a first-time buyer assign three seats on mobile, return by email,
+      correct a typo and transfer a seat without staff help. Race claim,
+      transfer and check-in. Verify that only one succeeds and old links fail.

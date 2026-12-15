@@ -37,11 +37,7 @@ import { buildDinnerCateringRoster } from "../site/scripts/dinner-diets.ts";
 type SpeakerDinnerAttendance = "attending" | "not_attending";
 
 type SpeakerDinnerMealPreference =
-  | ""
-  | "omnivore"
-  | "vegetarian"
-  | "vegan"
-  | "other";
+  "" | "omnivore" | "vegetarian" | "vegan" | "other";
 
 type SpeakerDinnerCrossContamination = "" | "yes" | "no" | "unsure";
 

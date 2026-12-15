@@ -1,0 +1,22 @@
+adrSchema: 1
+id: ADR-017
+title: Validate architecture decisions as standalone YAML records
+status: implemented
+date: 2026-12-15
+context: |-
+  The Markdown log used several metadata formats. Two decisions shared ADR-009.
+  The index omitted the decision about published talk order. Contributors need
+  stable identifiers when they review amendments across event workspaces.
+decision: |-
+  Keep one YAML file per decision. Preserve the lifecycle directories and
+  Markdown prose. Validate IDs, dates, status and relationships in CI.
+  Use the short proposal template and the [writing guidance](../../../specs/adr-rules/spec.md).
+  Keep the indexed speaker digest decision at ADR-009. Assign ADR-016 to the
+  former ADR-009 about talk order. Preserve its original date and amendment.
+alternatives: |-
+  Keeping Markdown headings would preserve rendered pages but require a
+  second parser for the different metadata conventions.
+consequences: |-
+  Readers can query relationships in either direction. Contributors must
+  update the human-readable index and external links to the old Markdown files.
+  Add machine-readable policy answers only when a team needs to query them.

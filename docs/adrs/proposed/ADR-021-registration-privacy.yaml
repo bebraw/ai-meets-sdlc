@@ -1,0 +1,71 @@
+adrSchema: 1
+id: ADR-021
+title: Configure registration questions and protect private answers
+status: proposed
+amends: [ADR-013]
+context: |-
+  Exchange needs dietary requirements during registration to plan possible
+  catering. The university already collects student details. An allergy can
+  reveal health information. A dietary answer may also reveal a religious belief.
+decision: |-
+  Let organizers configure event and ticket-type questions, prompts, choices,
+  purpose, visibility and retention. Version published questions and preserve
+  the wording shown to each respondent. Restrict sensitive fields to approved
+  templates. Prevent required sensitive questions and unrestricted sharing.
+
+  Ask participants at registration about dietary needs for catering planning.
+  Explain that catering is undecided. Allow skipping, explicitly indicating
+  no restrictions, or supplying relevant requirements. Request no diagnosis.
+  Use separate explicit opt-in for sensitive answers. Record the notice version,
+  scope and time. Make withdrawal and correction as easy as submission.
+  Admission must work without dietary disclosure, including at the desk.
+
+  Use configurable multi-select options such as vegetarian, vegan, gluten-free,
+  lactose-free and common allergens. Distinguish cross-contact concerns. Allow
+  an optional note for exceptions. Count each person once in a combined meal
+  group. Label overlapping totals separately. Export aggregate counts from
+  admin without names, raw notes or identifiable rare combinations. Only
+  designated catering organizers can review individual exceptions. Other
+  admins see totals only. Enforce this in API responses and downloads.
+
+  Reuse the Webropol importer with stable source IDs. Preview mappings,
+  duplicates, changes and capacity before issuing confirmations. Confirm the
+  university's authority to share the data, controller roles, notice and
+  applicable legal bases before import. Import sensitive answers only with
+  documented coverage for this use. Otherwise omit them and offer a private
+  optional update. Never infer consent from a CSV value. Give students the
+  source and privacy information with their confirmation. Preserve withdrawals
+  across reimports and avoid retaining raw files or resending on replay.
+
+  Encrypt answers and restrict them to authorized catering organizers and
+  the respondent. Share only necessary, non-identifying requirements with
+  caterers. Exclude private answers from order managers, sponsors, staff,
+  badges, Stripe, accounting, logs and email. Keep marketing consent separate.
+  Give invited people notice at first contact and a route to exercise rights.
+
+  Offer an unchecked SDLCAI news option during checkout for the buyer's own
+  address and on individual registration for each attendee. Use the existing
+  shared double-opt-in workflow. Provide preference management and unsubscribe
+  links. Never subscribe colleagues or imported students by proxy. Marketing
+  withdrawal must not block ticket confirmations or assignment reminders.
+
+  Delete dietary answers within seven days after Exchange (13 April 2027)
+  or earlier if catering is ruled out or the purpose ends. Delete operational
+  attendee details within 30 days (6 May 2027). Include derived copies and
+  exports. Define expiry for invitations, delivery history and backups.
+  Keep independently consented subscriptions and required financial records
+  on their own schedules without retaining attendee profiles. Reapply
+  deletions after restores. Document processors, transfers and access reviews.
+consequences: |-
+  Before collection, document necessity, the Article 6 basis per purpose and
+  the Article 9 condition where applicable. Review consent, third-party notices,
+  retention periods and the need for a data protection impact assessment with
+  the controller. See [GDPR Articles 5–9, 13–14, 25 and 35](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
+  If a purpose or condition cannot be established, leave that field disabled.
+extraSections:
+  - heading: Verification
+    body: |-
+      Test registration without answers, private corrections, withdrawal,
+      transfer, import replay and purge after cancellation of catering.
+      Inspect desk, buyer and sponsor API responses, logs, exports and
+      restored backups for unintended disclosure.

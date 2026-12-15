@@ -31,26 +31,22 @@ export async function readEventAttendeeRoster(
   const members: RegistrationMember[] = [
     ...posters
       .filter((proposal) => proposal.status === "accepted")
-      .map(
-        (proposal): RegistrationMember => ({
-          id: `poster:${proposal.id}`,
-          source: "poster",
-          name: proposal.name,
-          email: proposal.email,
-          company: proposal.organization,
-          badge: true,
-        }),
-      ),
-    ...volunteers.map(
-      (person): RegistrationMember => ({
-        id: `volunteer:${person.id}`,
-        source: "volunteer",
-        name: person.name,
-        email: person.email,
-        company: "",
-        badge: person.badge,
-      }),
-    ),
+      .map((proposal): RegistrationMember => ({
+        id: `poster:${proposal.id}`,
+        source: "poster",
+        name: proposal.name,
+        email: proposal.email,
+        company: proposal.organization,
+        badge: true,
+      })),
+    ...volunteers.map((person): RegistrationMember => ({
+      id: `volunteer:${person.id}`,
+      source: "volunteer",
+      name: person.name,
+      email: person.email,
+      company: "",
+      badge: person.badge,
+    })),
   ];
   // Proposal ordering is newest-first; use stable source order for duplicate proposals.
   members.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));

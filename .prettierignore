@@ -5,3 +5,5 @@ build/
 .wrangler/
 assets/
 package-lock.json
+/output/
+/worker-configuration.d.ts

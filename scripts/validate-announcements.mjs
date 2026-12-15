@@ -97,15 +97,18 @@ try {
     email: "guest@example.test",
   };
   const endpoint = origin + "/api/admin/speaker-dinner/guest-email";
+  // The admin context also carries a session cookie after page navigation.
+  const anonymous = await browser.newContext();
+  try {
+    const response = await anonymous.request.put(endpoint, {
+      headers: { origin, "x-admin-action": "manage-dinner-guest-email" },
+      data: body,
+    });
+    assert.equal(response.status(), 401);
+  } finally {
+    await anonymous.close();
+  }
   for (const [headers, status] of [
-    [
-      {
-        authorization: "",
-        origin,
-        "x-admin-action": "manage-dinner-guest-email",
-      },
-      401,
-    ],
     [
       {
         origin: "https://elsewhere.test",

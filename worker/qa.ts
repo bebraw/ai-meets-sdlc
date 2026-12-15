@@ -246,17 +246,15 @@ export async function handleQaRequest(
 ): Promise<Response | null> {
   const url = new URL(request.url);
   const path = url.pathname;
-  if (
-    !(
-      path === "/qa" ||
-      path.startsWith("/qa/") ||
-      path.startsWith("/api/qa/") ||
-      path === "/api/admin/qa" ||
-      path.startsWith("/api/admin/qa/") ||
-      path === "/admin/qa" ||
-      path === "/admin/qa/"
-    )
-  )
+  if (!(
+    path === "/qa" ||
+    path.startsWith("/qa/") ||
+    path.startsWith("/api/qa/") ||
+    path === "/api/admin/qa" ||
+    path.startsWith("/api/admin/qa/") ||
+    path === "/admin/qa" ||
+    path === "/admin/qa/"
+  ))
     return null;
   try {
     return withQaHeaders(await handle(request, env));

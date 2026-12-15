@@ -1,0 +1,67 @@
+adrSchema: 1
+id: ADR-020
+title: Collect VAT-inclusive attendee payments through Stripe Checkout
+status: proposed
+context: |-
+  Exchange sells attendee admission in Finland. Buyers need proof of payment.
+  The organizer needs to reconcile sales without operating a billing system.
+decision: |-
+  Show EUR prices including Finnish VAT throughout. Use event configuration
+  reviewed by accounting for seller details, tax classification and rate.
+  Snapshot unit price, quantity, gross, net, VAT, rounding and currency on
+  each order. Calculate amounts on the server in cents. Exchange charges
+  €100 including VAT per attendee. Apply 10% off every attendee seat when
+  one order contains at least three paid seats (€90 each). Do not combine
+  purchases, count free places or reprice retained seats after a refund.
+  Show the threshold and savings before redirecting. Free admissions
+  bypass Stripe. Start with immediate payment methods only.
+
+  Reserve seats before creating a hosted Checkout Session. Use a stable
+  idempotency key and opaque order and event references. Reconcile uncertain
+  session creation before retrying or freeing inventory. Align the hold with
+  Stripe expiry. Verify expiry or explicitly expire the session before resale.
+  A browser redirect or elapsed local timer cannot prove the outcome.
+
+  Verify webhook signatures over the raw body. Match the account, mode,
+  event, order, session, amount, currency and paid status. Record durable
+  processing state and issue each seat once even under concurrent delivery.
+  Use the same reconciliation path for missed, duplicate and out-of-order
+  events. Show pending status on return until verified. Queue confirmation
+  separately. Surface paid orders without seats for organizer recovery.
+
+  Use the existing Stripe Dashboard VAT report for the accountant if it
+  covers the new Checkout flow. Verify the account's tax configuration and
+  report scope before launch. Do not assume a VAT-inclusive price alone
+  creates a tax entry. Check [Stripe Tax reporting](https://docs.stripe.com/tax/reports)
+  or the applicable report for the configured tax method. Build no custom
+  accounting export. If the report lacks required data, review the gap with
+  the accountant before choosing additional tooling.
+
+  Send the buyer a Stripe receipt. Treat a paid VAT invoice after Checkout
+  as a separate buyer requirement pending review. Verify a sample business purchase and credit
+  document against [Vero's invoice requirements](https://www.vero.fi/en/detailed-guidance/guidance/48090/vat-invoice-requirements/).
+  Do not assume a receipt meets every invoice requirement.
+
+  Publish a no-routine-refunds policy subject to applicable rights.
+  Organizers can approve exceptions case by case. Record the decision
+  and refund the amount actually paid for the seat to the original payer.
+  Handle authorized sold-out resales separately under ADR-022.
+  Organizers initiate refunds in Stripe. Keep money and admission states
+  separate. Identify affected tickets explicitly for partial refunds. Flag
+  ambiguous refunds, failed refunds, disputes and used seats for review.
+  Never release capacity twice or reactivate a refunded order on late success.
+alternatives: |-
+  Defer pay-by-invoice, receivables and Fennoa automation. These are niche
+  cases for Exchange. [Fennoa](https://fennoa.com/uuden-integraation-toteutus-fennoaan)
+  provides a free test environment. The accounting firm sets production API
+  and transaction fees. Confirm costs and duplicate-posting safeguards before
+  revisiting integration. A paid Stripe document creates no new balance due.
+consequences: |-
+  Confirm the rate, seller, report coverage, document fees and
+  reconciliation owner before launch. Specify request deadlines and recovery
+  per [development guidance](../../development.md). Test in Stripe's sandbox
+  with abandoned checkout, late payment, lost redirects, duplicate events,
+  partial refunds and delivery failure. Verify two seats cost €200, three
+  cost €270 and returning one of three leaves €180. Check gross, net and VAT
+  in the report for a single sale, a discounted order, a partial refund and
+  a resale with its original refund.

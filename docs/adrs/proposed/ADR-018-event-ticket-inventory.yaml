@@ -1,0 +1,59 @@
+adrSchema: 1
+id: ADR-018
+title: Manage admission and inventory per event
+status: proposed
+amends: [ADR-013, ADR-014]
+context: |-
+  SDLCAI Exchange on 6 April 2027 needs six types of admission. Only attendee
+  tickets cost money. A purchase can cover several people. A roster entry
+  alone cannot tell us how many seats are already promised.
+decision: |-
+  Use the isolated event workspace and its D1 database. Provision Exchange
+  with its own dataset, public routes, deadlines, mail templates and backups.
+  Bind every order, invitation, callback and staff action to that event.
+
+  - Attendee: sell one or more seats through Stripe Checkout (ADR-020).
+  - Sponsor: an organizer grants a fixed free allocation to a sponsor contact.
+  - Volunteer, organizer and speaker: an organizer grants admission manually.
+    Link to an existing person when applicable. Participation in an existing
+    workspace must not silently issue or double-count an Exchange seat.
+  - Student: the university supplies the invitation-only Webropol list. An organizer
+    previews and confirms the import. Issue confirmed seats and send a
+    confirmation, not a second registration request (ADR-021).
+
+  Exchange has 210 places: 137 paid attendees, 30 students, 10 organizers
+  and volunteers combined, 17 speakers and 16 sponsors. Protect the 73 free
+  places before sales open. Issuing a free seat draws from its allocation.
+  Only an organizer may move uncommitted places to public sale. Record the
+  change and reject any reduction below outstanding commitments.
+
+  Paid and granted seats remain committed even if nobody claims them.
+  An invitation expiry, missed reminder or blank name never returns inventory.
+  A resale replaces one paid admission under ADR-022 without a public release.
+
+  Store ticket types, orders or allocations, order lines, reservations and
+  individual tickets separately from the encrypted roster. Separate the type
+  from the badge role. Give each seat an immutable ID, a human-readable
+  reference and at most one current assignment. One email can buy many seats.
+  Give native records a distinct source. Keep earlier CSV sources readable.
+
+  Enforce the event limit and any type limits in one atomic operation. Count
+  active holds and issued seats, including unassigned allocations. Converting
+  a hold, assigning a ticket or transferring it cannot consume a second seat.
+  Manual grants and imports must respect capacity. Preview overflows and
+  ambiguous identities before committing. Do not silently drop students.
+
+  Use ticket state for admission. Synchronize roster details by stable ID
+  with retries and visible failures. Preserve organizer edits and arrival
+  history. Reject stale check-ins against cancelled or reassigned tickets
+  even if a roster update is pending. Reconcile linked people across badges,
+  catering and mail. Keep billing data out of staff views.
+consequences: |-
+  Configure sale dates and the maximum order size before opening sales.
+  Check the existing 2,000-row roster limit separately.
+extraSections:
+  - heading: Verification
+    body: |-
+      Race a purchase and an import for the last seat. Replay a grant and a
+      university file. Interrupt a roster update and recover it. Check that
+      a manually linked volunteer counts once and 2026 stays isolated.

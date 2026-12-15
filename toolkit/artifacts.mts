@@ -47,9 +47,7 @@ export function artifactStore({
 }
 export function splitResult(
   result:
-    | (Record<string, unknown> & { artifact?: Artifact })
-    | null
-    | undefined,
+    (Record<string, unknown> & { artifact?: Artifact }) | null | undefined,
 ) {
   if (!result || !Object.hasOwn(result, "artifact"))
     return { data: result === undefined ? {} : result, file: null };

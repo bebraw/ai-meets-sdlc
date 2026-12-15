@@ -1,12 +1,7 @@
 import { type SpeakerWorkspaceContent } from "./canonical-content.ts";
 
 export type SocialField =
-  | "website"
-  | "linkedin"
-  | "x"
-  | "github"
-  | "devto"
-  | "scholar";
+  "website" | "linkedin" | "x" | "github" | "devto" | "scholar";
 
 export interface SpeakerAccessRow {
   access_generation: number;
@@ -28,11 +23,7 @@ export interface SpeakerMagicLinkRow {
 type SpeakerDinnerAttendance = "attending" | "not_attending";
 
 type SpeakerDinnerMealPreference =
-  | ""
-  | "omnivore"
-  | "vegetarian"
-  | "vegan"
-  | "other";
+  "" | "omnivore" | "vegetarian" | "vegan" | "other";
 
 type SpeakerDinnerCrossContamination = "" | "yes" | "no" | "unsure";
 

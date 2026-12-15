@@ -1,0 +1,46 @@
+adrSchema: 1
+id: ADR-022
+title: Coordinate sold-out resales through a first-come waiting list
+status: proposed
+context: |-
+  Exchange does not routinely refund cancellations. After sellout, a buyer
+  may want to recover the price of an unused ticket. An ordinary transfer
+  under ADR-019 changes the attendee without moving money.
+decision: |-
+  Offer organizer-assisted resale only for an unused paid seat after public
+  sellout. Require authorization from the original buyer for that seat, even
+  after a transfer. Notify the current holder. Do not list free allocations.
+  Do not promise a refund before a replacement pays.
+
+  Keep an event-specific waiting list ordered by signup time with a stable
+  tie-breaker. Collect only contact and queue details. Allow withdrawal.
+  Do not treat joining as marketing consent. Expire the list when sales end.
+
+  An organizer starts an offer to the next eligible person. Atomically lock
+  the old seat against check-in, transfers, other offers and separate refunds.
+  Give the recipient one private, time-limited checkout for €100 including VAT.
+  Never publish an extra place. On decline or expiry, verify that Checkout
+  cannot still succeed before restoring the original admission. Preserve
+  the old holder's access if no sale completes. Offer the next person a new
+  opportunity only under a fresh lock.
+
+  On verified payment, replace the original admission exactly once.
+  Invalidate old links, issue a new ticket and collect fresh registration
+  answers. The organizer refunds the original payer €100 or €90 according
+  to the original unit price. SDLCAI absorbs processing costs. Link the sale,
+  refund and accounting adjustment without sharing either party's details.
+
+  If the refund fails, keep the replacement admission valid and show the
+  outstanding refund to organizers. Reconcile before retrying. Do not
+  reinstate the original ticket or issue a second refund.
+consequences: |-
+  Set offer duration and a resale closing time before opening the list.
+  Leave enough time to resolve uncertain payments before admission starts.
+  The waiting list requires an organizer to handle offers and exceptions.
+extraSections:
+  - heading: Verification
+    body: |-
+      Test simultaneous offers, withdrawn entries, expired sessions, late
+      payment notifications, attempted check-in, repeated callbacks and a
+      failed refund. A €90 group seat resold for €100 must leave one valid
+      admission, one €100 sale and one €90 refund due to the original payer.

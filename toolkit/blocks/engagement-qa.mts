@@ -226,7 +226,9 @@ export const qa = {
                 StoredQuestion,
                 "id" | "question" | "submitted_hash" | "status" | "revision"
               >
-            >("SELECT id,question,submitted_hash,status,revision FROM audience_questions WHERE room=? AND actor=? AND request_key=?")
+            >(
+              "SELECT id,question,submitted_hash,status,revision FROM audience_questions WHERE room=? AND actor=? AND request_key=?",
+            )
             .get(input.room, actor, input.requestId);
           if (existing) {
             if (
@@ -248,7 +250,9 @@ export const qa = {
           return ctx.db
             .prepare<
               Pick<StoredQuestion, "id" | "room" | "status" | "revision">
-            >("INSERT INTO audience_questions(id,room,actor,request_key,question,submitted_hash) VALUES(?,?,?,?,?,?) RETURNING id,room,status,revision")
+            >(
+              "INSERT INTO audience_questions(id,room,actor,request_key,question,submitted_hash) VALUES(?,?,?,?,?,?) RETURNING id,room,status,revision",
+            )
             .get(
               randomUUID(),
               input.room,

@@ -1,18 +1,9 @@
 export type QaRole = "attendee" | "moderator" | "mc" | "admin";
 export type QaRoomStatus = "open" | "paused" | "archived";
 export type QaQuestionStatus =
-  | "pending"
-  | "approved"
-  | "active"
-  | "answered"
-  | "hidden";
+  "pending" | "approved" | "active" | "answered" | "hidden";
 export type QaView =
-  | "attendee"
-  | "moderator"
-  | "mc"
-  | "present"
-  | "screen"
-  | "admin";
+  "attendee" | "moderator" | "mc" | "present" | "screen" | "admin";
 
 export interface QaActor {
   role: QaRole;
