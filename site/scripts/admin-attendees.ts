@@ -152,19 +152,22 @@ function setupList(root: HTMLElement) {
   let signOut: HTMLButtonElement | undefined;
   let cateringData: CateringData | undefined;
   let cateringError = "";
-  const catering = admin
-    ? createAttendeeCateringPanel(
-        async (mappings, revision, version, reservedMeals, reviews) => {
-          await api(
-            "/api/admin/attendees/catering",
-            "manage-attendee-catering",
-            "PUT",
-            { mappings, revision, version, reservedMeals, reviews },
-          );
-          await load();
-        },
-      )
-    : undefined;
+  const nativeTickets =
+    document.documentElement.dataset.nativeTickets === "true";
+  const catering =
+    admin && !nativeTickets
+      ? createAttendeeCateringPanel(
+          async (mappings, revision, version, reservedMeals, reviews) => {
+            await api(
+              "/api/admin/attendees/catering",
+              "manage-attendee-catering",
+              "PUT",
+              { mappings, revision, version, reservedMeals, reviews },
+            );
+            await load();
+          },
+        )
+      : undefined;
   const status = el(
     "p",
     "Loading registrations…",
@@ -247,7 +250,16 @@ function setupList(root: HTMLElement) {
   if (admin) {
     append(root, manualPanel);
     const panels = el("div", "", "my-8 grid gap-6 lg:grid-cols-2");
-    append(panels, importPanel(), accessPanel());
+    if (nativeTickets) {
+      addAttendee.hidden = true;
+      const manage = el(
+        "a",
+        "Tickets, registration, imports & catering",
+        buttonClass,
+      );
+      manage.href = eventUrl("/admin/tickets/");
+      append(panels, manage, accessPanel());
+    } else append(panels, importPanel(), accessPanel());
     append(root, panels);
     if (catering) append(root, catering.panel);
   }
@@ -305,7 +317,7 @@ function setupList(root: HTMLElement) {
   async function load() {
     const [next, nextCatering] = await Promise.all([
       api<AttendeeList>(endpoint, action),
-      admin
+      admin && !nativeTickets
         ? api<CateringData>(
             "/api/admin/attendees/catering",
             "manage-attendee-catering",
@@ -457,7 +469,11 @@ function setupList(root: HTMLElement) {
             controls,
             button("Undo arrival", () => void arrive(person, "undo")),
           );
-        if (isStoredAttendee(person))
+        if (person.source === "native") {
+          const link = el("a", "Manage ticket", buttonClass);
+          link.href = eventUrl("/admin/tickets/");
+          append(controls, link);
+        } else if (isStoredAttendee(person))
           append(
             controls,
             button("Edit attendee", () => edit(card, person)),
@@ -528,6 +544,8 @@ function setupList(root: HTMLElement) {
   function assign(card: HTMLElement, person: Attendee) {
     const form = el("form", "", "grid gap-3 md:col-span-2");
     const name = field("Ticket holder's name", "");
+    const proof = field("Private desk code from the individual ticket", "");
+    proof.input.required = true;
     name.input.required = true;
     name.input.maxLength = 300;
     name.input.autocomplete = "off";
@@ -559,6 +577,7 @@ function setupList(root: HTMLElement) {
       save,
       cancel,
     );
+    if (person.source === "native") form.insertBefore(proof.label, save);
     card.replaceChildren(form);
     name.input.focus();
     form.addEventListener("submit", (event) => {
@@ -568,6 +587,7 @@ function setupList(root: HTMLElement) {
           await api("/api/registration/assign", action, "POST", {
             id: person.id,
             name: name.input.value,
+            proof: proof.input.value,
             revision: person.arrivalRevision,
             rosterRevision: draft.revision,
           });

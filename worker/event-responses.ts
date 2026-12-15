@@ -90,6 +90,7 @@ export async function eventResponse(
           el.setAttribute("data-event-id", event.id);
           el.setAttribute("data-event-label", event.label);
           el.setAttribute("data-event-scoped", scoped ? "true" : "false");
+          if (event.ticketing) el.setAttribute("data-native-tickets", "true");
         }
       },
     })
@@ -130,6 +131,15 @@ export async function eventResponse(
       },
     });
   if (event) {
+    if (event.ticketing && event.id !== "2026")
+      rewriter.on('a[href="/admin/attendees/"]', {
+        element(el) {
+          el.before(
+            `<a class="block border border-ink p-3 font-bold" href="/events/${event.id}/admin/tickets/">Tickets &amp; sponsor tiers →</a>`,
+            { html: true },
+          );
+        },
+      });
     rewriter.on("[data-admin-workspace-group], [data-admin-navigation-group]", {
       element(el) {
         const id =

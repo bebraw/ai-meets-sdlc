@@ -279,6 +279,17 @@ async function handle(
   });
   if (!verification.success)
     return json({ error: "Complete the security check and try again." }, 400);
+  return requestNewsConfirmation(request, env, email);
+}
+// Ticketing callers have already verified the public challenge or private
+// invitation. Confirmation still requires control of this exact mailbox.
+export async function requestNewsConfirmation(
+  request: Request,
+  env: Env,
+  email: string,
+) {
+  if (!newsletterEnabled(env) || !isLikelyEmail(email))
+    return json({ error: "Subscriptions unavailable." }, 409);
   const nowMs = Date.now(),
     now = new Date(nowMs).toISOString();
   const ipHash = await hashText(

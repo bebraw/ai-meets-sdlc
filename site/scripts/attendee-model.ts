@@ -27,7 +27,7 @@ export const attendeeInputSchema = v.object({
   unassigned: v.optional(v.boolean()),
 });
 export type AttendeeInput = v.InferOutput<typeof attendeeInputSchema>;
-export type StoredAttendeeSource = "tito" | "webropol" | "manual";
+export type StoredAttendeeSource = "tito" | "webropol" | "manual" | "native";
 export interface AttendeeRecord extends AttendeeInput {
   type: AttendeeType;
   id: string;
@@ -57,7 +57,7 @@ export interface RegistrationGrant {
 export function isStoredAttendee(
   person: Pick<AttendeeRecord, "source">,
 ): boolean {
-  return ["tito", "webropol", "manual"].includes(person.source);
+  return ["tito", "webropol", "manual", "native"].includes(person.source);
 }
 export function parseAttendeeInput(value: unknown): AttendeeInput {
   const input = v.parse(attendeeInputSchema, value);
@@ -105,7 +105,7 @@ export function parseAttendeeRoster(value: unknown): AttendeeRecord[] {
           ...attendeeInputSchema.entries,
           type: v.optional(attendeeTypeSchema, "attendee"),
           id: v.pipe(text(100), v.minLength(1)),
-          source: v.picklist(["tito", "webropol", "manual"]),
+          source: v.picklist(["tito", "webropol", "manual", "native"]),
           sourceKey: v.pipe(text(400), v.minLength(1)),
           assignedAtDesk: v.optional(v.boolean()),
         }),
@@ -134,8 +134,8 @@ export function parseAttendeeRoster(value: unknown): AttendeeRecord[] {
   }));
 }
 function parseStoredInput(record: AttendeeRecord): AttendeeInput {
-  if (record.unassigned && record.source !== "tito")
-    throw new Error("Only Tito tickets can be unassigned.");
+  if (record.unassigned && !["tito", "native"].includes(record.source))
+    throw new Error("Only individual tickets can be unassigned.");
   return parseAttendeeInput(record);
 }
 export function addManualAttendee(

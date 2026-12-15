@@ -34,7 +34,16 @@ export async function createEventFixture(vars = {}) {
       [fixtureEvent.backups, "fixture-backups"],
     ])
       config.r2_buckets.push({ binding, bucket_name });
-    const events = [...JSON.parse(config.vars.EVENT_WORKSPACES), fixtureEvent];
+    const event =
+      vars.TICKET_REVIEW === "local"
+        ? {
+            ...fixtureEvent,
+            id: "exchange",
+            label: "SDLCAI Exchange",
+            ticketing: true,
+          }
+        : fixtureEvent;
+    const events = [...JSON.parse(config.vars.EVENT_WORKSPACES), event];
     const configPath = resolve(directory, "wrangler.json");
     await writeFile(configPath, JSON.stringify(config));
     const fixture = await createWorkerFixture({
@@ -50,7 +59,7 @@ export async function createEventFixture(vars = {}) {
     try {
       const db = fixture.env[fixtureEvent.database];
       const statements = unstable_splitSqlQuery(
-        await emptyEventDatabaseSql(fixtureEvent.id),
+        await emptyEventDatabaseSql(event.id),
       );
       await db.batch(statements.map((sql) => db.prepare(sql)));
       const originalDispose = fixture.dispose;

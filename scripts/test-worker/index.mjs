@@ -8,6 +8,12 @@ export default {
   ...worker,
   async fetch(request, env, ctx) {
     try {
+      if (
+        env.TICKET_REVIEW === "local" &&
+        ["127.0.0.1", "localhost"].includes(new URL(request.url).hostname)
+      ) {
+        env = { ...env, ticketReview: { origin: new URL(request.url).origin } };
+      }
       return await worker.fetch(request, env, ctx);
     } finally {
       if (request.body && !request.bodyUsed) {

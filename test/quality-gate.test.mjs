@@ -82,6 +82,7 @@ test("CI browser groups cover every browser check exactly once", () => {
     "publication:browser-check",
     "qa:browser-check",
     "attendees:browser-check",
+    "tickets:browser-check",
     "dinner:browser-check",
     "announcements:browser-check",
     "mailing:browser-check",

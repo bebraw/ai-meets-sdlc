@@ -1,5 +1,7 @@
 # Shared administration and event workspaces
 
+See [Exchange ticketing](exchange-ticketing.md) for local review, sponsor tiers and launch configuration.
+
 `/admin/` is shared SDLCAI administration. SDLCAI news at
 `/admin/newsletter/` manages the same subscribers, consent evidence, withdrawals
 and Mailrelay state from every event context. Selecting an event opens

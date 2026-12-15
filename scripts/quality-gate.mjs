@@ -15,6 +15,7 @@ export const browserGroups = {
     "announcements:browser-check",
   ],
   guests: [
+    "tickets:browser-check",
     "attendees:browser-check",
     "dinner:browser-check",
     "mailing:browser-check",

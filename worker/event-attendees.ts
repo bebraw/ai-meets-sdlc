@@ -1,4 +1,5 @@
 import { readAttendeeRoster } from "./attendee-roster.ts";
+import { currentEvent } from "./event-workspaces.ts";
 import { readPosterProposals } from "./poster-proposals.ts";
 import { readVolunteers } from "./volunteers.ts";
 import { decryptText } from "./form-utils.ts";
@@ -18,6 +19,15 @@ export async function readEventAttendeeRoster(
   }
 > {
   const roster = await readAttendeeRoster(env);
+  if (currentEvent(env).ticketing)
+    return {
+      revision: roster.revision,
+      members: [],
+      people: roster.people,
+      aliases: new Map(roster.people.map((p) => [p.id, [p.id]])),
+      memberTargets: new Map(),
+      pending: 0,
+    };
   const [posters, volunteers, saved] = await Promise.all([
     readPosterProposals(env),
     readVolunteers(env),

@@ -23,6 +23,7 @@ const schema = v.array(
     uploads: bindingName,
     exports: bindingName,
     backups: bindingName,
+    ticketing: v.optional(v.boolean()),
     settings: v.optional(settingsSchema),
   }),
 );
@@ -73,6 +74,8 @@ export function eventWorkspaces(env: Env): EventWorkspace[] {
       resources.add(name);
     }
     if (event.id === "2026") {
+      if (event.ticketing)
+        throw new Error("Native ticketing requires a new event dataset");
       if (
         ["database", "uploads", "exports", "backups"].some(
           (key) => Reflect.get(event, key) !== Reflect.get(legacyEvent, key),
@@ -131,6 +134,10 @@ export function eventRouteAvailable(
   path: string,
   event: EventWorkspace,
 ): boolean {
+  if (
+    /^\/(?:admin\/tickets|tickets|api\/(?:admin\/)?tickets)(?:\/|$)/u.test(path)
+  )
+    return event.id !== "2026" && event.ticketing === true;
   return (
     event.id === "2026" ||
     path === "/admin/" ||

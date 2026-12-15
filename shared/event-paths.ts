@@ -1,5 +1,6 @@
 /** Routes whose records and credentials belong to one event. */
 export function isEventPath(path: string): boolean {
+  if (path === "/tickets/") return true;
   if (/^\/admin\/(?:newsletter|login|logout)(?:\/|$)/u.test(path)) return false;
   if (/^\/api\/(?:admin\/newsletter(?:\/|$)|newsletter\/)/u.test(path))
     return false;

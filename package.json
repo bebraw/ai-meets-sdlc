@@ -6,6 +6,8 @@
   ],
   "type": "module",
   "scripts": {
+    "tickets:review": "npm run worker:test-build && node scripts/review-tickets.mjs",
+    "tickets:browser-check": "node scripts/validate-tickets.mjs",
     "build": "npm run build:site && npm run talks:graphics:copy && npm run event:build && npm run social:manifest",
     "build:site": "npm run build -w @sdlcai/event-toolkit && gustwind --build --output ./build",
     "build:site:clean": "npm run build -w @sdlcai/event-toolkit && gustwind --build --output ./build --no-incremental",

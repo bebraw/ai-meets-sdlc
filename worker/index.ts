@@ -137,6 +137,7 @@ import {
   speakerReviewDigestCron,
 } from "./speaker-review-digest.ts";
 
+import { handleTickets, maintainTickets } from "./tickets.ts";
 const innerHandler = {
   async fetch(
     request: Request,
@@ -724,6 +725,7 @@ const innerHandler = {
     }
     for (const workspace of eventWorkspaces(root)) {
       const env = await eventEnvironment(root, workspace);
+      if (workspace.ticketing) ctx.waitUntil(maintainTickets(env));
       if (controller.cron === speakerReviewDigestCron) {
         ctx.waitUntil(
           sendPosterReviewDigest(env, new Date(controller.scheduledTime)),
@@ -741,10 +743,11 @@ const innerHandler = {
         ctx.waitUntil(backupInterests(env));
         ctx.waitUntil(backupPosterProposals(env));
         ctx.waitUntil(backupCanonicalSpeakerContent(env));
-        ctx.waitUntil(backupAttendees(env));
+        if (!workspace.ticketing) ctx.waitUntil(backupAttendees(env));
         ctx.waitUntil(backupPublicationQueue(env));
         ctx.waitUntil(backupEventPhotoReviews(env));
-        ctx.waitUntil(backupMailingData(env, "event"));
+        if (!workspace.ticketing)
+          ctx.waitUntil(backupMailingData(env, "event"));
         ctx.waitUntil(backupSpeakerReceipts(env));
       }
 
@@ -826,6 +829,15 @@ export default {
         );
       }
     }
+    if (
+      parsed &&
+      workspace?.ticketing &&
+      /^\/(?:tickets\/|admin\/tickets\/|api\/(?:admin\/)?tickets(?:\/webhook)?)$/u.test(
+        parsed.path,
+      )
+    ) {
+      return handleTickets(request, env, ctx);
+    }
     const audit = shouldRecordActivity(request);
     const bodyRequest =
       audit &&
@@ -834,6 +846,23 @@ export default {
         ? request.clone()
         : null;
     const response = await innerHandler.fetch(request, env, ctx);
+    if (
+      url.pathname === "/exchange/" &&
+      events.some((e) => e.id === "exchange" && e.ticketing) &&
+      response.ok &&
+      request.method === "GET"
+    ) {
+      return new HTMLRewriter()
+        .on('main a[href="/subscribe/"]', {
+          element(element) {
+            element.before(
+              '<a class="mt-5 mr-5 inline-flex min-h-11 items-center border border-ink bg-ink px-5 font-bold text-paper" href="/events/exchange/tickets/">Tickets &amp; sponsors →</a>',
+              { html: true },
+            );
+          },
+        })
+        .transform(response);
+    }
     if (audit) {
       try {
         await recordSuccessfulActivity(request, bodyRequest, response, env);

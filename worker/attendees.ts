@@ -1,4 +1,6 @@
 import { readAttendeeRoster } from "./attendee-roster.ts";
+import { currentEvent } from "./event-workspaces.ts";
+import { assignNative } from "./tickets.ts";
 import {
   readEventAttendeeRoster,
   reconcileEventArrivals,
@@ -232,6 +234,11 @@ async function handle(
     return markArrival(request, env, actor);
   if (!admin || !["POST", "PUT"].includes(request.method))
     return jsonResponse({ error: "Method not allowed." }, 405);
+  if (currentEvent(env).ticketing)
+    return jsonResponse(
+      { error: "Manage admission through Tickets & sponsor tiers." },
+      409,
+    );
   const body = await readJsonWithinLimit(request, 1800 * 1024);
   if (body instanceof Response) return body;
   if (
@@ -322,6 +329,21 @@ async function assignAndArrive(
     );
   const roster = await readAttendeeRoster(env);
   const person = roster.people.find((p) => p.id === body.id);
+  if (
+    person?.source === "native" &&
+    person.unassigned &&
+    roster.revision === body.rosterRevision &&
+    person.status === "active"
+  )
+    return assignNative(
+      env,
+      person.id,
+      body.name,
+      String(body.proof ?? ""),
+      roster.revision,
+      Number(body.revision),
+      actor,
+    );
   if (
     roster.revision !== body.rosterRevision ||
     !person?.unassigned ||
